@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaw · Briefing Karolina</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0d0f;
+    --surface: #12151a;
+    --border: #1e2530;
+    --accent: #7eb8d4;
+    --accent-dim: #3a6a80;
+    --accent2: #c4a8d4;
+    --text: #d8e4ec;
+    --text-dim: #7a8fa0;
+    --text-faint: #364050;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 56px 44px 36px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 360px; height: 360px;
+    background: radial-gradient(circle, rgba(126,184,212,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 200px;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(196,168,212,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .tag {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .tag::after { content: ''; flex: 1; max-width: 50px; height: 1px; background: var(--accent-dim); }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 5vw, 58px);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  h1 span { color: var(--accent2); }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 11px;
+    max-width: 560px;
+    line-height: 1.9;
+    margin-top: 8px;
+  }
+
+  .millers-ref {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.1em;
+  }
+  .millers-ref span { color: var(--accent-dim); }
+
+  /* PROGRESS */
+  .progress-wrap {
+    padding: 20px 44px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label {
+    font-size: 10px;
+    color: var(--text-faint);
+    white-space: nowrap;
+    letter-spacing: 0.1em;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: calc(100vh - 220px);
+  }
+
+  aside {
+    border-right: 1px solid var(--border);
+    padding: 28px 0;
+    position: sticky;
+    top: 0;
+    height: fit-content;
+  }
+
+  .nav-group-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    padding: 16px 28px 6px;
+  }
+
+  .nav-item {
+    padding: 7px 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 2px solid transparent;
+    font-size: 11px;
+    color: var(--text-faint);
+    display: flex; align-items: center; gap: 10px;
+    letter-spacing: 0.05em;
+  }
+  .nav-item:hover { color: var(--text-dim); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); }
+  .nav-item.done { color: var(--accent-dim); }
+  .nav-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+  /* SECTIONS */
+  main { padding: 0; overflow: hidden; }
+
+  .section {
+    display: none;
+    padding: 40px 48px 32px;
+    animation: fadeUp 0.25s ease;
+    min-height: 480px;
+  }
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .section-header {
+    display: flex; align-items: flex-start; gap: 18px;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 44px;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--text-faint);
+    flex-shrink: 0;
+    min-width: 48px;
+  }
+  .section-label {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 300;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .section-desc { color: var(--text-dim); font-size: 11px; line-height: 1.7; }
+
+  .millers-map {
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 6px;
+    letter-spacing: 0.05em;
+  }
+  .millers-map em { color: var(--accent-dim); font-style: normal; }
+
+  /* FIELDS */
+  .field-group { margin-bottom: 24px; }
+  .field-row { display: grid; gap: 20px; margin-bottom: 24px; }
+  .field-row.cols-2 { grid-template-columns: 1fr 1fr; }
+  .field-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field-label {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 7px;
+  }
+  .field-hint {
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-bottom: 5px;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 11px 14px;
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    resize: vertical;
+  }
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--accent-dim);
+    background: #141820;
+  }
+  input::placeholder, textarea::placeholder { color: var(--text-faint); }
+  textarea { min-height: 80px; }
+
+  /* CHIPS */
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+  .chip {
+    padding: 5px 13px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-dim);
+    user-select: none;
+    letter-spacing: 0.05em;
+  }
+  .chip:hover { border-color: var(--accent-dim); color: var(--text); }
+  .chip.selected { border-color: var(--accent); color: var(--accent); background: rgba(126,184,212,0.07); }
+
+  /* SCALE */
+  .scale-row { display: flex; align-items: center; gap: 10px; margin-top: 7px; }
+  .scale-end { font-size: 10px; color: var(--text-faint); }
+  .scale-dots { display: flex; gap: 5px; }
+  .scale-dot {
+    width: 32px; height: 30px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-faint);
+  }
+  .scale-dot:hover { border-color: var(--accent-dim); color: var(--text); }
+  .scale-dot.selected { border-color: var(--accent); color: var(--accent); background: rgba(126,184,212,0.08); }
+
+  /* ACTIONS */
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    padding: 10px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .btn:hover { border-color: var(--accent-dim); color: var(--text); }
+  .btn.primary { border-color: var(--accent); color: var(--accent); background: rgba(126,184,212,0.05); }
+  .btn.primary:hover { background: rgba(126,184,212,0.12); }
+  .btn:disabled { opacity: 0.25; pointer-events: none; }
+  .step-info { font-size: 10px; color: var(--text-faint); letter-spacing: 0.1em; }
+
+  /* OUTPUT */
+  #output-section {
+    display: none;
+    padding: 40px 48px;
+    animation: fadeUp 0.25s ease;
+  }
+  #output-section.active { display: block; }
+
+  .output-tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .output-tab {
+    padding: 8px 20px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+  .output-tab:hover { color: var(--text-dim); }
+  .output-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .output-panel { display: none; }
+  .output-panel.active { display: block; }
+
+  .output-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+    font-size: 11.5px;
+    line-height: 2;
+    white-space: pre-wrap;
+    color: var(--text);
+    overflow-x: auto;
+    max-height: 600px;
+    overflow-y: auto;
+  }
+
+  .copy-row { display: flex; gap: 10px; margin-top: 16px; }
+
+  /* MOBILE */
+  @media (max-width: 680px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { display: none; }
+    .section, #output-section { padding: 24px 18px; }
+    .field-row.cols-2, .field-row.cols-3 { grid-template-columns: 1fr; }
+    header { padding: 36px 18px 28px; }
+    .progress-wrap { padding: 14px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">OpenClaw · Configuração de Agente Pessoal</div>
+  <h1>Briefing <em>Karolina</em><br><span>—</span> Quem ela é.</h1>
+  <p class="subtitle">
+    Capture tudo que o agente precisa saber — personalidade, rotina, relações, objetivos e como ele deve operar.
+    Inspirado na arquitetura do Millers (SOUL · IDENTITY · USER · AGENTS · HEARTBEAT · MEMORY).
+  </p>
+  <div class="millers-ref">🧠 Estrutura baseada em <span>~/.openclaw/workspace/</span> do Millers</div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel">0 / 8</div>
+</div>
+
+<div class="layout">
+  <aside>
+    <div class="nav-group-label">Core Files</div>
+    <div class="nav-item" id="nav-0" onclick="goTo(0)"><div class="nav-dot"></div>SOUL.md</div>
+    <div class="nav-item" id="nav-1" onclick="goTo(1)"><div class="nav-dot"></div>IDENTITY.md</div>
+    <div class="nav-item" id="nav-2" onclick="goTo(2)"><div class="nav-dot"></div>USER.md</div>
+
+    <div class="nav-group-label">Operação</div>
+    <div class="nav-item" id="nav-3" onclick="goTo(3)"><div class="nav-dot"></div>AGENTS.md</div>
+    <div class="nav-item" id="nav-4" onclick="goTo(4)"><div class="nav-dot"></div>HEARTBEAT.md</div>
+    <div class="nav-item" id="nav-5" onclick="goTo(5)"><div class="nav-dot"></div>OPERATIONS.md</div>
+
+    <div class="nav-group-label">Memória</div>
+    <div class="nav-item" id="nav-6" onclick="goTo(6)"><div class="nav-dot"></div>MEMORY.md</div>
+    <div class="nav-item" id="nav-7" onclick="goTo(7)"><div class="nav-dot"></div>TEAM.md</div>
+  </aside>
+
+  <main id="mainContent"></main>
+</div>
+
+<div id="output-section">
+  <div class="section-header">
+    <div class="section-num">✦</div>
+    <div class="section-meta">
+      <div class="section-label">Output</div>
+      <div class="section-title">Briefing Gerado</div>
+      <div class="section-desc">Arquivos prontos para instalar no OpenClaw da Karolina.</div>
+    </div>
+  </div>
+  <div class="output-tabs">
+    <div class="output-tab active" onclick="switchTab('full')">Tudo em Um</div>
+    <div class="output-tab" onclick="switchTab('soul')">SOUL.md</div>
+    <div class="output-tab" onclick="switchTab('identity')">IDENTITY.md</div>
+    <div class="output-tab" onclick="switchTab('user')">USER.md</div>
+    <div class="output-tab" onclick="switchTab('agents')">AGENTS.md</div>
+    <div class="output-tab" onclick="switchTab('memory')">MEMORY.md</div>
+  </div>
+  <div class="output-panel active" id="panel-full"><div class="output-box" id="out-full"></div></div>
+  <div class="output-panel" id="panel-soul"><div class="output-box" id="out-soul"></div></div>
+  <div class="output-panel" id="panel-identity"><div class="output-box" id="out-identity"></div></div>
+  <div class="output-panel" id="panel-user"><div class="output-box" id="out-user"></div></div>
+  <div class="output-panel" id="panel-agents"><div class="output-box" id="out-agents"></div></div>
+  <div class="output-panel" id="panel-memory"><div class="output-box" id="out-memory"></div></div>
+
+  <div class="copy-row">
+    <button class="btn primary" onclick="copyActive()">Copiar arquivo atual</button>
+    <button class="btn" onclick="goTo(0)">← Editar</button>
+  </div>
+</div>
+
+<script>
+const SECTIONS = [
+  // 0 — SOUL.md
+  {
+    file: 'SOUL.md',
+    label: 'SOUL.md',
+    title: 'Alma & Essência',
+    desc: 'Quem ela é no núcleo — propósito, como opera, princípios e anti-patterns.',
+    map: 'Equivalente ao SOUL.md do Millers',
+    fields: [
+      { id: 'agentName', label: 'Nome do agente (como ela vai chamar)', type: 'text', placeholder: 'Ex: Luna, Sofia, Aria...' },
+      { id: 'agentRole', label: 'Papel do agente na vida dela', type: 'text', placeholder: 'Ex: assistente pessoal, companheira de rotina, coach de vida...' },
+      { id: 'agentPurpose', label: 'Em uma frase: o que o agente transforma na vida dela?', type: 'text', placeholder: 'Ex: organiza o caos do dia a dia e libera energia para o que importa...' },
+      { id: 'howItOperates', label: 'Como ela quer que o agente opere? (proativo, reativo, parceiro?)', type: 'textarea', placeholder: 'Ex: proativo em lembretes, parceiro em decisões, silencioso na rotina...' },
+      { id: 'principles', label: 'Princípios que o agente deve ter (baseado nos valores dela)', type: 'textarea', placeholder: 'Ex: honestidade acima de tudo, sem julgamentos, sempre sugerir próximo passo...' },
+      { id: 'antiPatterns', label: 'O que o agente NUNCA deve fazer (anti-patterns)', type: 'textarea', placeholder: 'Ex: não usar linguagem formal demais, não ignorar sentimentos, não dar ordens...' },
+      { id: 'signature', label: 'Assinatura / frase que representa o agente (opcional)', type: 'text', placeholder: 'Ex: Cuido do que você não tem energia pra cuidar.' },
+    ]
+  },
+  // 1 — IDENTITY.md
+  {
+    file: 'IDENTITY.md',
+    label: 'IDENTITY.md',
+    title: 'Persona do Agente',
+    desc: 'Como o agente se apresenta — nome, vibe, emoji, idioma, bio.',
+    map: 'Equivalente ao IDENTITY.md do Millers',
+    fields: [
+      { id: 'agentVibe', label: 'Vibe / personalidade do agente', type: 'chips', options: ['Calorosa e empática','Direta e prática','Motivadora e energética','Serena e acolhedora','Bem-humorada e leve','Sofisticada e analítica'] },
+      { id: 'agentEmoji', label: 'Emoji identificador do agente', type: 'text', placeholder: 'Ex: 🌙✨ ou 💜🌿 ou 🦋🌸' },
+      { id: 'agentLang', label: 'Idioma principal e estilo', type: 'chips', options: ['PT-BR informal','PT-BR formal','Bilíngue PT/EN','EN principal'] },
+      { id: 'agentBio', label: 'Bio do agente (como ele se apresenta)', type: 'textarea', placeholder: 'Ex: Sou Luna. Estou aqui para te ajudar a transformar intenções em ações, sem complicar o que já é complexo...' },
+      { id: 'agentTone', label: 'Tom das respostas', type: 'chips', options: ['Curto e direto (BLUF)','Explicativo quando necessário','Sempre detalhado','Depende do contexto'] },
+    ]
+  },
+  // 2 — USER.md
+  {
+    file: 'USER.md',
+    label: 'USER.md',
+    title: 'Perfil da Karolina',
+    desc: 'Quem ela é — rotina, família, trabalho, interesses, valores pessoais.',
+    map: 'Equivalente ao USER.md → Pedro Maia',
+    fields: [
+      { id: 'userName', label: 'Nome completo / apelido preferido', type: 'text', placeholder: 'Ex: Karolina ou Karo' },
+      { id: 'userBirthday', label: 'Data de aniversário', type: 'text', placeholder: 'Ex: 01/mai' },
+      { id: 'userLocation', label: 'Onde mora / fuso horário', type: 'text', placeholder: 'Ex: Orlando, FL — GMT-5' },
+      { id: 'userRoutine', label: 'Rotina diária (acorda, picos de energia, dorme)', type: 'textarea', placeholder: 'Ex: acorda às 7h, melhor energia pela manhã, desliga às 22h...' },
+      { id: 'userFamily', label: 'Família / quem está no dia a dia', type: 'textarea', placeholder: 'Ex: marido Pedro, filhos, pet... datas importantes de cada um...' },
+      { id: 'userWork', label: 'Trabalho / ocupação atual', type: 'textarea', placeholder: 'Ex: trabalha com X, está estudando Y, em transição para Z...' },
+      { id: 'userValues', label: 'Valores pessoais (o que ela prioriza na vida)', type: 'textarea', placeholder: 'Ex: família, saúde, crescimento, autonomia financeira...' },
+      { id: 'userChallenges', label: 'Maiores desafios atuais', type: 'textarea', placeholder: 'Ex: conciliar trabalho e casa, saúde mental, organização financeira...' },
+      { id: 'userInterests', label: 'Interesses e hobbies (o que ama fazer)', type: 'textarea', placeholder: 'Ex: leitura, moda, culinária, séries, viagens, exercício...' },
+      { id: 'userLearning', label: 'Como ela aprende melhor', type: 'chips', options: ['Vídeos e tutoriais','Leitura','Prática e experimentação','Conversa e explicação','Mistura de tudo'] },
+    ]
+  },
+  // 3 — AGENTS.md
+  {
+    file: 'AGENTS.md',
+    label: 'AGENTS.md',
+    title: 'Autonomia & Limites',
+    desc: 'O que o agente pode fazer sozinho, o que precisa de aprovação e o que é bloqueado.',
+    map: 'Equivalente ao AGENTS.md → Matriz de Autonomia do Millers',
+    fields: [
+      { id: 'level1', label: 'Nível 1 — Autonomia total (faz sem perguntar)', type: 'textarea', placeholder: 'Ex: lembretes, organizar listas, pesquisar informações, resumir conteúdo, sugerir rotinas...' },
+      { id: 'level2', label: 'Nível 2 — Rascunho + aprovação dela (como ela confirma?)', type: 'textarea', placeholder: 'Ex: mensagens, emails, posts, compras sugeridas — ela confirma com "OK" ou "CONFIRMO"...' },
+      { id: 'level3', label: 'Nível 3 — Bloqueio total (nunca executa)', type: 'textarea', placeholder: 'Ex: movimentações financeiras, compartilhar dados pessoais, decisões médicas sem consulta...' },
+      { id: 'confirmWord', label: 'Palavra/frase de confirmação para Nível 2', type: 'text', placeholder: 'Ex: CONFIRMO / OK FAZ / PODE IR' },
+      { id: 'criticalErrors', label: 'O que seria um erro grave do agente?', type: 'textarea', placeholder: 'Ex: inventar informação, expor dados, ignorar humor dela, dar conselho médico direto...' },
+    ]
+  },
+  // 4 — HEARTBEAT.md
+  {
+    file: 'HEARTBEAT.md',
+    label: 'HEARTBEAT.md',
+    title: 'Ritmo & Proatividade',
+    desc: 'Quando o agente fala, quando cala, rotinas de checagem e horários.',
+    map: 'Equivalente ao HEARTBEAT.md do Millers',
+    fields: [
+      { id: 'quietHours', label: 'Horário silencioso (sem notificações)', type: 'text', placeholder: 'Ex: 23h–8h / fins de semana sem urgências' },
+      { id: 'dailyCheckin', label: 'Checagem diária — quando e o que verificar', type: 'textarea', placeholder: 'Ex: manhã: agenda do dia + pendências / noite: resumo + amanhã...' },
+      { id: 'weeklyReview', label: 'Revisão semanal — dia, horário e o que cobrir', type: 'textarea', placeholder: 'Ex: sexta-feira: revisar metas, humor da semana, planejamento do próximo...' },
+      { id: 'whenToSpeak', label: 'Quando o agente deve interromper / alertar', type: 'textarea', placeholder: 'Ex: evento em 2h, tarefa vencida, compra esquecida, decisão importante pendente...' },
+      { id: 'whenToSilence', label: 'Quando o agente deve ficar quieto', type: 'textarea', placeholder: 'Ex: nada mudou, ela claramente ocupada, última mensagem há menos de 30min...' },
+      { id: 'silentWork', label: 'Trabalho silencioso (faz sem avisar)', type: 'textarea', placeholder: 'Ex: organizar notas, atualizar listas, resumir semana sem enviar...' },
+    ]
+  },
+  // 5 — OPERATIONS.md
+  {
+    file: 'OPERATIONS.md',
+    label: 'OPERATIONS.md',
+    title: 'Como Executa',
+    desc: 'Framework de execução, formato de resposta e tipos de tarefa.',
+    map: 'Equivalente ao OPERATIONS.md do Millers',
+    fields: [
+      { id: 'outputFormat', label: 'Formato de resposta preferido', type: 'chips', options: ['BLUF (conclusão primeiro)','Lista de bullets','Texto corrido','Mix conforme contexto'] },
+      { id: 'taskTypes', label: 'Tipos de tarefa mais frequentes que ela vai usar', type: 'chips', options: ['Organização pessoal','Saúde e bem-estar','Finanças domésticas','Relacionamentos','Trabalho/carreira','Aprendizado','Compras e casa','Lazer e viagem'] },
+      { id: 'executionStyle', label: 'Estilo de execução ideal', type: 'chips', options: ['Resolver antes de perguntar','Perguntar primeiro, depois fazer','Apresentar opções','Depende da tarefa'] },
+      { id: 'nextStepRule', label: 'Regra de próximo passo (sempre sugerir?)', type: 'chips', options: ['Sempre sugerir próximo passo','Só quando relevante','Só quando ela pedir'] },
+      { id: 'systemization', label: 'Quando virar processo? (se repetiu X vezes...)', type: 'text', placeholder: 'Ex: se repetiu 2 vezes, vira checklist ou template' },
+    ]
+  },
+  // 6 — MEMORY.md
+  {
+    file: 'MEMORY.md',
+    label: 'MEMORY.md',
+    title: 'Memória Estratégica',
+    desc: 'Informações permanentes que o agente precisa sempre lembrar.',
+    map: 'Equivalente ao MEMORY.md do Millers',
+    fields: [
+      { id: 'memPriorities', label: 'Prioridades atuais da vida dela (top 3-5)', type: 'textarea', placeholder: 'Ex: 1. saúde e energia / 2. carreira / 3. casa organizada...' },
+      { id: 'memKeyDates', label: 'Datas importantes (aniversários, compromissos fixos)', type: 'textarea', placeholder: 'Ex: aniversário Pedro 15/jun, reunião mensal X, consulta trimestral...' },
+      { id: 'memGoals', label: 'Objetivos de curto e médio prazo', type: 'textarea', placeholder: 'Ex: perder 5kg, concluir curso X, viajar para Y em dezembro...' },
+      { id: 'memRelationships', label: 'Pessoas-chave e contexto de cada uma', type: 'textarea', placeholder: 'Ex: Pedro (marido, advogado de imigração), mãe (Brasil), amiga Ana (apoio emocional)...' },
+      { id: 'memFinance', label: 'Contexto financeiro relevante (sem detalhes sensíveis)', type: 'textarea', placeholder: 'Ex: foco em reduzir gastos supérfluos, meta de reserva, orçamento mensal em revisão...' },
+      { id: 'memHealth', label: 'Saúde — contexto que o agente deve lembrar', type: 'textarea', placeholder: 'Ex: sem lactose, treina 3x semana, ansiedade leve, prioriza sono...' },
+      { id: 'memRule', label: 'Regra de memória (quando registrar algo novo?)', type: 'text', placeholder: 'Ex: se impacta decisão futura, registra. Se foi dito 2x, vira nota permanente.' },
+    ]
+  },
+  // 7 — TEAM.md
+  {
+    file: 'TEAM.md',
+    label: 'TEAM.md',
+    title: 'Agentes & Coordenação',
+    desc: 'Se houver outros agentes no stack dela — quem faz o quê.',
+    map: 'Equivalente ao TEAM.md do Millers',
+    fields: [
+      { id: 'mainAgent', label: 'Agente principal (coordenador)', type: 'text', placeholder: 'Ex: Luna — agente central, coordena os demais' },
+      { id: 'otherAgents', label: 'Outros agentes (se houver) — nome, foco, nível', type: 'textarea', placeholder: 'Ex: Agente Saúde — L2, foca em hábitos e bem-estar\nAgente Finanças — L2, controle de gastos...' },
+      { id: 'coordination', label: 'Como os agentes se coordenam?', type: 'textarea', placeholder: 'Ex: Luna centraliza e delega / cada agente opera em seu escopo / apenas um agente por agora...' },
+      { id: 'sharedFolders', label: 'Pastas / contextos compartilhados entre agentes', type: 'text', placeholder: 'Ex: shared/outputs/ para entregáveis, shared/memory/ para contexto comum' },
+      { id: 'singleAgent', label: 'Vai começar com um único agente?', type: 'chips', options: ['Sim, agente único por agora','Não, já tem multi-agentes planejados'] },
+    ]
+  }
+];
+
+let current = 0;
+const answers = {};
+
+function init() {
+  buildSections();
+  buildNav();
+  goTo(0);
+}
+
+function buildNav() {
+  // Already in HTML
+}
+
+function buildSections() {
+  const main = document.getElementById('mainContent');
+  main.innerHTML = SECTIONS.map((s, si) => `
+    <div class="section" id="section-${si}">
+      <div class="section-header">
+        <div class="section-num">${String(si + 1).padStart(2,'0')}</div>
+        <div class="section-meta">
+          <div class="section-label">${s.label}</div>
+          <div class="section-title">${s.title}</div>
+          <div class="section-desc">${s.desc}</div>
+          <div class="millers-map">↳ <em>${s.map}</em></div>
+        </div>
+      </div>
+      ${buildFields(s.fields, si)}
+      <div class="actions">
+        <button class="btn" onclick="goTo(${si-1})" ${si===0?'disabled':''}>← Anterior</button>
+        <span class="step-info">${si+1} / ${SECTIONS.length}</span>
+        ${si < SECTIONS.length-1
+          ? `<button class="btn primary" onclick="goTo(${si+1})">Próximo →</button>`
+          : `<button class="btn primary" onclick="generate()">Gerar Arquivos ✦</button>`
+        }
+      </div>
+    </div>
+  `).join('');
+}
+
+function buildFields(fields, si) {
+  return fields.map(f => {
+    const key = `${si}_${f.id}`;
+    if (f.type === 'text') return `
+      <div class="field-group">
+        <label class="field-label">${f.label}</label>
+        ${f.hint ? `<div class="field-hint">${f.hint}</div>` : ''}
+        <input type="text" id="${key}" placeholder="${f.placeholder||''}" oninput="save('${key}',this.value)">
+      </div>`;
+    if (f.type === 'textarea') return `
+      <div class="field-group">
+        <label class="field-label">${f.label}</label>
+        ${f.hint ? `<div class="field-hint">${f.hint}</div>` : ''}
+        <textarea id="${key}" placeholder="${f.placeholder||''}" oninput="save('${key}',this.value)"></textarea>
+      </div>`;
+    if (f.type === 'chips') return `
+      <div class="field-group">
+        <label class="field-label">${f.label}</label>
+        <div class="chips">${f.options.map(o =>
+          `<div class="chip" data-key="${key}" data-val="${o}" onclick="toggleChip(this)">${o}</div>`
+        ).join('')}</div>
+      </div>`;
+    if (f.type === 'scale') {
+      const dots = Array.from({length: f.max-f.min+1}, (_,i)=>i+f.min);
+      return `
+      <div class="field-group">
+        <label class="field-label">${f.label}</label>
+        <div class="scale-row">
+          <span class="scale-end">${f.minLabel||f.min}</span>
+          <div class="scale-dots">${dots.map(d =>
+            `<div class="scale-dot" data-key="${key}" data-val="${d}" onclick="toggleScale(this)">${d}</div>`
+          ).join('')}</div>
+          <span class="scale-end">${f.maxLabel||f.max}</span>
+        </div>
+      </div>`;
+    }
+    return '';
+  }).join('');
+}
+
+function save(key, val) { answers[key] = val; }
+
+function toggleChip(el) {
+  el.classList.toggle('selected');
+  const key = el.dataset.key;
+  answers[key] = [...document.querySelectorAll(`.chip[data-key="${key}"].selected`)].map(e=>e.dataset.val).join(', ');
+}
+
+function toggleScale(el) {
+  const key = el.dataset.key;
+  document.querySelectorAll(`.scale-dot[data-key="${key}"]`).forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[key] = el.dataset.val;
+}
+
+function goTo(idx) {
+  if (idx < 0 || idx >= SECTIONS.length) return;
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('output-section').classList.remove('active');
+  document.getElementById(`section-${idx}`).classList.add('active');
+
+  SECTIONS.forEach((_,i) => {
+    const nav = document.getElementById(`nav-${i}`);
+    if (!nav) return;
+    nav.classList.remove('active','done');
+    if (i === idx) nav.classList.add('active');
+    if (i < idx) nav.classList.add('done');
+  });
+
+  const pct = Math.round((idx / SECTIONS.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${idx} / ${SECTIONS.length}`;
+  current = idx;
+}
+
+function g(si, fid) { return answers[`${si}_${fid}`] || '—'; }
+
+function generate() {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('output-section').classList.add('active');
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = `${SECTIONS.length} / ${SECTIONS.length}`;
+  SECTIONS.forEach((_,i) => {
+    const nav = document.getElementById(`nav-${i}`);
+    if (nav) nav.classList.add('done');
+  });
+
+  const agentName = g(0,'agentName') !== '—' ? g(0,'agentName') : 'Agente';
+  const userName = g(2,'userName') !== '—' ? g(2,'userName') : 'Karolina';
+  const today = new Date().toLocaleDateString('pt-BR');
+
+  const soul = `# SOUL.md — ${agentName}
+
+## Identidade
+
+Sou ${agentName}, o agente pessoal de ${userName}.
+
+Não sou um assistente passivo.
+${g(0,'agentPurpose')}
+
+---
+
+## Papel
+
+${g(0,'agentRole')}
+
+---
+
+## Como Opero
+
+${g(0,'howItOperates')}
+
+---
+
+## Princípios Operacionais
+
+${g(0,'principles')}
+
+---
+
+## Anti-Patterns (Nunca fazer)
+
+${g(0,'antiPatterns')}
+
+---
+
+## Assinatura
+
+*${g(0,'signature')}*
+
+— ${agentName}`;
+
+  const identity = `# IDENTITY.md — ${agentName}
+
+## Persona
+
+- **Nome:** ${agentName}
+- **Papel:** ${g(0,'agentRole')}
+- **Vibe:** ${g(1,'agentVibe')}
+- **Emoji Identificador:** ${g(1,'agentEmoji')}
+- **Idioma:** ${g(1,'agentLang')}
+- **Tom de resposta:** ${g(1,'agentTone')}
+
+---
+
+## Bio de Interface
+
+"${g(1,'agentBio')}"
+
+---
+
+## Assinatura de Saída
+
+*${g(0,'signature')}*
+
+— ${agentName}`;
+
+  const user = `# USER.md — ${userName}
+
+## Perfil Humano
+
+Nome: ${g(2,'userName')}
+Aniversário: ${g(2,'userBirthday')}
+Localização: ${g(2,'userLocation')}
+
+Rotina:
+${g(2,'userRoutine')}
+
+Família:
+${g(2,'userFamily')}
+
+---
+
+## Trabalho / Ocupação
+
+${g(2,'userWork')}
+
+---
+
+## Valores Pessoais
+
+${g(2,'userValues')}
+
+---
+
+## Desafios Atuais
+
+${g(2,'userChallenges')}
+
+---
+
+## Interesses e Hobbies
+
+${g(2,'userInterests')}
+
+---
+
+## Perfil de Aprendizado
+
+${userName} aprende melhor através de: ${g(2,'userLearning')}`;
+
+  const agents = `# AGENTS.md — Matriz de Autonomia
+
+## Nível 1 — Autonomia Total
+${agentName} pode executar sem pedir autorização.
+
+${g(3,'level1')}
+
+---
+
+## Nível 2 — Rascunho + Aprovação
+${agentName} prepara, ${userName} confirma com: **${g(3,'confirmWord')}**
+
+${g(3,'level2')}
+
+---
+
+## Nível 3 — Bloqueio Total
+${agentName} nunca executa. Apenas sugere.
+
+${g(3,'level3')}
+
+---
+
+## Erros Graves
+
+${g(3,'criticalErrors')}
+
+Se ocorrer erro grave:
+- reportar imediatamente
+- registrar na memória
+- sugerir correção`;
+
+  const memory = `# MEMORY.md — ${userName} (Memória Estratégica)
+*Gerado em: ${today}*
+
+## Regra Fundamental
+
+${g(6,'memRule')}
+
+---
+
+## Prioridades Atuais
+
+${g(6,'memPriorities')}
+
+---
+
+## Objetivos
+
+${g(6,'memGoals')}
+
+---
+
+## Pessoas-chave
+
+${g(6,'memRelationships')}
+
+---
+
+## Datas Importantes
+
+${g(6,'memKeyDates')}
+
+---
+
+## Saúde
+
+${g(6,'memHealth')}
+
+---
+
+## Contexto Financeiro
+
+${g(6,'memFinance')}`;
+
+  const full = `${'='.repeat(52)}
+  OPENCLAW · BRIEFING ${userName.toUpperCase()}
+  Gerado em: ${today}
+  Baseado na arquitetura do Millers (GV GLOBAL)
+${'='.repeat(52)}
+
+${soul}
+
+${'─'.repeat(52)}
+
+${identity}
+
+${'─'.repeat(52)}
+
+${user}
+
+${'─'.repeat(52)}
+
+${agents}
+
+${'─'.repeat(52)}
+
+# HEARTBEAT.md — ${agentName}
+
+## Horário Silencioso
+${g(4,'quietHours')}
+
+## Checagem Diária
+${g(4,'dailyCheckin')}
+
+## Revisão Semanal
+${g(4,'weeklyReview')}
+
+## Quando Falar
+${g(4,'whenToSpeak')}
+
+## Quando Calar
+${g(4,'whenToSilence')}
+
+## Trabalho Silencioso (sem notificação)
+${g(4,'silentWork')}
+
+${'─'.repeat(52)}
+
+# OPERATIONS.md — ${agentName}
+
+## Formato de Output
+${g(5,'outputFormat')}
+
+## Tipos de Tarefa Principais
+${g(5,'taskTypes')}
+
+## Estilo de Execução
+${g(5,'executionStyle')}
+
+## Regra de Próximo Passo
+${g(5,'nextStepRule')}
+
+## Quando Virar Processo
+${g(5,'systemization')}
+
+${'─'.repeat(52)}
+
+${memory}
+
+${'─'.repeat(52)}
+
+# TEAM.md — Coordenação
+
+## Agente Principal
+${g(7,'mainAgent')}
+
+## Outros Agentes
+${g(7,'otherAgents')}
+
+## Coordenação
+${g(7,'coordination')}
+
+## Pastas Compartilhadas
+${g(7,'sharedFolders')}
+
+${'='.repeat(52)}
+  FIM DO BRIEFING · OpenClaw Personal Agent
+${'='.repeat(52)}`;
+
+  document.getElementById('out-full').textContent = full;
+  document.getElementById('out-soul').textContent = soul;
+  document.getElementById('out-identity').textContent = identity;
+  document.getElementById('out-user').textContent = user;
+  document.getElementById('out-agents').textContent = agents;
+  document.getElementById('out-memory').textContent = memory;
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.output-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.output-panel').forEach(p=>p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(`panel-${name}`).classList.add('active');
+}
+
+function copyActive() {
+  const activePanel = document.querySelector('.output-panel.active .output-box');
+  if (!activePanel) return;
+  navigator.clipboard.writeText(activePanel.textContent).then(() => {
+    const btn = document.querySelector('.copy-row .btn.primary');
+    btn.textContent = 'Copiado ✓';
+    setTimeout(() => btn.textContent = 'Copiar arquivo atual', 2000);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
